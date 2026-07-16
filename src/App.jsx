@@ -1,21 +1,34 @@
-import { usePage } from "./layout/PageContext";
+import { useState } from "react";
+import Activities from "../TheRest/Activities";
+import Login from "../TheRest/Login";
+import Register from "../TheRest/Register";
+import axios from "axios";
+import { useEffect } from "react";
 
-import Register from "./auth/Register";
-import Login from "./auth/Login";
-import ActivitiesPage from "./activities/ActivitiesPage";
-import Error404 from "./Error404.jsx";
-
-/**
- * Fitness Trackr is a platform where fitness enthusiasts can share their workouts and
- * discover new routines. Anyone can browse the site and make an account, and users with an
- * account will be able to upload and manage their own activities.
- */
 export default function App() {
-  const { page } = usePage();
+  const [user, setUser] = useState({});
+  const [activities, setActivities] = useState([]);
 
-  if (page === "register") return <Register />;
-  if (page === "login") return <Login />;
-  if (page === "activities") return <ActivitiesPage />;
+  useEffect(() => {
+    const fetchData = async () => {
+      const { data } = await axios.get(
+        "https://fitnesstrac-kr.herokuapp.com/api/activities",
+      );
+      setActivities(data);
+    };
+    fetchData();
+  }, []);
 
-  return <Error404 />;
+  return (
+    <>
+      <h1>Activities</h1>
+      <Login setUser={setUser} />
+      <Register setUser={setUser} />
+      <Activities
+        activities={activities}
+        setActivities={setActivities}
+        user={user}
+      />
+    </>
+  );
 }
